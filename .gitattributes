@@ -1,0 +1,9 @@
+# Always use LF line endings, whatever the OS. Files run in Linux containers
+# and CI runners, and CRLF breaks shell scripts ("/bin/sh^M: bad interpreter").
+* text=auto eol=lf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
