@@ -34,3 +34,11 @@
 - Read the *first* real cause: mobile overflow came from long terminal lines setting a grid column's minimum width (fix: `min-width: 0` + `overflow-wrap: anywhere`).
 
 **Resume bullet:** Designed and built a high-performance interactive portfolio (~50 KB total, dependency-free motion system, reduced-motion support) delivered through a CI/CD pipeline.
+### Photo hero + skills index
+- Cut out the photos with an AI model running **locally** (no upload of personal photos), then optimized them: 2 MB PNG to 107 KB WebP. Originals are git-ignored; only the optimized cutouts ship.
+- npm now blocks package install scripts until approved, a supply-chain guard. I approved only the two that were needed (sharp, onnxruntime-node).
+- The images are imported through Astro, so they get fingerprinted names (`portrait.SvbKh8sR.webp`) and the 1-year `immutable` cache rule in `vercel.json` covers them.
+- Skills index: the 1–5 ratings live in `profile.ts`, and the radar chart is computed at **build time** (no chart library shipped to visitors).
+- Incident: a PowerShell wildcard bug wrote an empty `profile.ts`. It was recovered instantly with `git restore` because the last change had been committed. Lesson: commit often, and make scripts refuse to write suspicious output (a line-count guard).
+
+**Resume bullet:** Built a layered, parallax photo hero and a data-driven skills index (radar + proficiency charts generated at build time), keeping total page weight around 220 KB.

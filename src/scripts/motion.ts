@@ -213,7 +213,7 @@ function tilt() {
   }
 }
 
-/* ---------- 7. Text scramble (hover on links, cycling hero role) ---------- */
+/* ---------- 7. Text scramble on hover ---------- */
 const GLYPHS = '!<>-_\\/[]{}=+*^?#01';
 const running = new WeakMap<Element, number>();
 function scramble(el: HTMLElement, to: string, dur = 550) {
@@ -239,12 +239,7 @@ function scrambles() {
     const text = el.textContent ?? '';
     el.addEventListener('pointerenter', () => scramble(el, text, 420));
   }
-  const role = $('[data-roles]');
-  if (role) {
-    const roles: string[] = JSON.parse(role.dataset.roles || '[]');
-    let i = 0;
-    if (roles.length > 1 && !reduce) setInterval(() => { i = (i + 1) % roles.length; scramble(role, roles[i], 700); }, 2800);
-  }
+
 }
 
 /* ---------- 8. Scroll reveals, counters, pipeline ---------- */
@@ -414,6 +409,19 @@ function extras() {
   }
 }
 
+/* ---------- 13. Skills: hovering a card highlights its radar point, and back ---------- */
+function skillsLink() {
+  const pts = $$<SVGGElement>('.radar-pt');
+  const cards = $$('.skill-card');
+  const set = (g: string | undefined, on: boolean) => {
+    pts.find((p) => p.dataset.g === g)?.classList.toggle('on', on);
+    cards.find((c) => c.dataset.g === g)?.classList.toggle('on', on);
+  };
+  for (const el of [...pts, ...cards]) {
+    el.addEventListener('pointerenter', () => set((el as HTMLElement | SVGGElement).dataset.g, true));
+    el.addEventListener('pointerleave', () => set((el as HTMLElement | SVGGElement).dataset.g, false));
+  }
+}
 intro();
 cursor();
 network();
@@ -426,4 +434,5 @@ scrollFx();
 marquee();
 terminal();
 extras();
+skillsLink();
 requestAnimationFrame(loop);

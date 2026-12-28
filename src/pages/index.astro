@@ -2,10 +2,28 @@
 import Base from '../layouts/Base.astro';
 import {
   profile, experience, projects, certifications, extras,
-  stats, expertise, pipeline, marquee,
+  stats, expertise, pipeline, marquee, skills, levelNames,
 } from '../data/profile';
+import portrait from '../assets/portrait.webp';
+import fullbody from '../assets/fullbody.webp';
 
 const year = new Date().getFullYear();
+
+// Radar chart geometry, computed at build time (no chart library needed).
+const C = 200, R = 150, N = skills.length;
+const pt = (i: number, v: number): [number, number] => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+  return [C + Math.cos(a) * (R * v) / 5, C + Math.sin(a) * (R * v) / 5];
+};
+const fmt = ([x, y]: [number, number]) => `${x.toFixed(1)},${y.toFixed(1)}`;
+const ring = (v: number) => skills.map((_, i) => fmt(pt(i, v))).join(' ');
+const averages = skills.map((g) => g.items.reduce((s, it) => s + it.level, 0) / g.items.length);
+const shape = averages.map((v, i) => fmt(pt(i, v))).join(' ');
+const radarLabels = skills.map((g, i) => {
+  const [x, y] = pt(i, 5.75);
+  const [px, py] = pt(i, averages[i]);
+  return { x, y, px, py, text: g.short, avg: averages[i], anchor: Math.abs(x - C) < 4 ? 'middle' : x > C ? 'start' : 'end' };
+});
 
 // Inline SVG icons for the expertise cards (stroke-based, inherit currentColor).
 const icons: Record<string, string> = {
@@ -49,6 +67,7 @@ const words = profile.name.split(' ');
     <nav aria-label="Sections">
       <ul>
         <li><a href="#expertise" data-scramble>Expertise</a></li>
+        <li><a href="#skills" data-scramble>Skills</a></li>
         <li><a href="#pipeline" data-scramble>Pipeline</a></li>
         <li><a href="#experience" data-scramble>Experience</a></li>
         <li><a href="#work" data-scramble>Work</a></li>
@@ -59,41 +78,46 @@ const words = profile.name.split(' ');
 
   <main id="main">
     <!-- HERO -->
+    <!-- Three layers that move at different speeds with the mouse:
+         back: "PORTFOLIO"  ·  middle: photo cutout  ·  front: name + title. -->
     <section id="top" class="hero">
       <div class="hero-meta intro-fade">
         <span class="status"><i></i> Open to opportunities</span>
         <span>{profile.location} · <span data-clock>--:--</span> IST</span>
       </div>
 
-      <h1 class="hero-name" data-depth="12">
-        <span class="sr-only">{profile.name}</span>
-        {words.map((w, wi) => (
-          <span class="word" aria-hidden="true">
-            {[...w].map((c, ci) => (
-              <span class="ch-mask"><span class="ch" style={`--i:${wi * 6 + ci}`}>{c}</span></span>
-            ))}
-          </span>
+      <p class="hero-word" aria-hidden="true" data-depth="-14">
+        {[...'PORTFOLIO'].map((c, i) => (
+          <span class="ch-mask"><span class="ch" style={`--i:${i}`}>{c}</span></span>
         ))}
-      </h1>
+      </p>
 
-      <div class="hero-grid">
+      <div class="hero-photo" data-depth="10">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <img src={portrait.src} width={portrait.width} height={portrait.height} alt={`Portrait of ${profile.name}`} fetchpriority="high" decoding="async" />
+      </div>
+
+      <div class="hero-front">
         <div>
-          <p class="hero-role intro-fade">
-            <span class="muted">I’m a</span>{' '}
-            <span class="role" data-roles={JSON.stringify(profile.roles)}>{profile.roles[0]}</span>
-          </p>
+          <h1 class="hero-name" data-depth="22">
+            <span class="sr-only">{profile.name}</span>
+            {words.map((w, wi) => (
+              <span class="word" aria-hidden="true">
+                {[...w].map((c, ci) => (
+                  <span class="ch-mask"><span class="ch" style={`--i:${9 + wi * 6 + ci}`}>{c}</span></span>
+                ))}
+              </span>
+            ))}
+          </h1>
+          <p class="hero-title intro-fade"><span class="title-line"></span>{profile.title}</p>
+        </div>
+        <div class="hero-side">
           <p class="hero-tag intro-fade">{profile.tagline}</p>
           <div class="actions intro-fade">
             <a class="btn btn-solid" href={`mailto:${profile.email}`} data-magnetic data-cursor="email"><span>Get in touch</span></a>
             <a class="btn" href={profile.linkedin} target="_blank" rel="noopener noreferrer" data-magnetic data-cursor="open"><span>LinkedIn ↗</span></a>
             <a class="btn" href={profile.github} target="_blank" rel="noopener noreferrer" data-magnetic data-cursor="open"><span>GitHub ↗</span></a>
           </div>
-        </div>
-
-        <!-- Live terminal: types real-world DevSecOps commands on a loop. -->
-        <div class="term intro-fade" data-depth="-20">
-          <div class="term-bar"><i></i><i></i><i></i><span>sakshi@cloud: ~/platform</span></div>
-          <pre class="term-body" data-term aria-label="Animated terminal showing DevSecOps commands"></pre>
         </div>
       </div>
     </section>
@@ -112,10 +136,19 @@ const words = profile.name.split(' ');
     <!-- ABOUT: words light up as you scroll. -->
     <section id="about" class="section container">
       <p class="label" data-reveal>( 01 ) — About</p>
-      <p class="statement" data-light>{profile.about[0]}</p>
-      <div class="about-cols">
-        <p data-reveal>{profile.about[1]}</p>
-        <p data-reveal>{profile.about[2]}</p>
+      <div class="about-grid">
+        <figure class="about-photo" data-reveal data-tilt>
+          <div class="exp-glow" aria-hidden="true"></div>
+          <span class="about-tag" aria-hidden="true">sakshi.puria — on duty</span>
+          <img src={fullbody.src} width={fullbody.width} height={fullbody.height} alt={`${profile.name} in a navy pinstripe suit`} loading="lazy" decoding="async" />
+        </figure>
+        <div>
+          <p class="statement" data-light>{profile.about[0]}</p>
+          <div class="about-cols">
+            <p data-reveal>{profile.about[1]}</p>
+            <p data-reveal>{profile.about[2]}</p>
+          </div>
+        </div>
       </div>
 
       <div class="stats">
@@ -150,10 +183,58 @@ const words = profile.name.split(' ');
       </div>
     </section>
 
+    <!-- SKILLS INDEX: radar of the 8 areas + 1–5 rating bars per skill. -->
+    <section id="skills" class="section container">
+      <p class="label" data-reveal>( 03 ) — Skills index</p>
+      <h2 class="big-head" data-reveal>Measured,<br /><span class="outline">not just listed.</span></h2>
+      <div class="skills-layout">
+        <div class="radar-wrap" data-reveal>
+          <svg class="radar" viewBox="-80 -10 560 420" role="img" aria-label={`Radar chart of average proficiency: ${radarLabels.map((l) => `${l.text} ${l.avg.toFixed(1)} of 5`).join(', ')}`} data-radar>
+            {[1, 2, 3, 4, 5].map((v) => <polygon class="radar-ring" points={ring(v)} />)}
+            {radarLabels.map((_, i) => { const [x, y] = pt(i, 5); return <line class="radar-axis" x1={C} y1={C} x2={x} y2={y} />; })}
+            <polygon class="radar-shape" points={shape} />
+            {radarLabels.map((l, i) => (
+              <g class="radar-pt" data-g={i}>
+                <circle cx={l.px} cy={l.py} r="5" />
+                <text x={l.x} y={l.y} text-anchor={l.anchor} dominant-baseline="middle">{l.text}<tspan class="radar-val" dx="6">{l.avg.toFixed(1)}</tspan></text>
+              </g>
+            ))}
+          </svg>
+          <ul class="legend" aria-label="Rating scale">
+            {levelNames.slice(1).map((n, i) => <li><b>{i + 1}</b> {n}</li>)}
+          </ul>
+        </div>
+        <div class="skill-groups">
+          {skills.map((g, gi) => (
+            <div class="skill-card" data-reveal data-g={gi} style={`--d:${(gi % 2) * 80}ms`}>
+              <h3><span>{pad(gi + 1)}</span>{g.group}</h3>
+              <ul>
+                {g.items.map((s) => (
+                  <li class="skill-row" data-cursor={levelNames[s.level].toLowerCase()}>
+                    <span class="skill-name">{s.name}</span>
+                    <span class="pips" role="img" aria-label={`${s.level} of 5, ${levelNames[s.level]}`}>
+                      {[1, 2, 3, 4, 5].map((k) => <i class:list={[k <= s.level && 'f']} style={`--k:${k}`}></i>)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
     <!-- PIPELINE -->
     <section id="pipeline" class="section container">
-      <p class="label" data-reveal>( 03 ) — How I ship</p>
-      <h2 class="big-head" data-reveal>Security is a stage,<br /><span class="outline">not an afterthought.</span></h2>
+      <p class="label" data-reveal>( 04 ) — How I ship</p>
+      <div class="pipe-head">
+        <h2 class="big-head" data-reveal>Security is a stage,<br /><span class="outline">not an afterthought.</span></h2>
+        <!-- Live terminal: types real-world DevSecOps commands on a loop. -->
+        <div class="term" data-reveal data-depth="-16">
+          <div class="term-bar"><i></i><i></i><i></i><span>sakshi@cloud: ~/platform</span></div>
+          <pre class="term-body" data-term aria-label="Animated terminal showing DevSecOps commands"></pre>
+        </div>
+      </div>
       <ol class="pipe" data-pipe>
         {pipeline.map((p, i) => (
           <li class="pipe-stage" style={`--s:${i}`} data-cursor={p.stage.toLowerCase()}>
@@ -169,7 +250,7 @@ const words = profile.name.split(' ');
     <!-- EXPERIENCE -->
     <section id="experience" class="section container exp-layout">
       <div class="sticky-col">
-        <p class="label" data-reveal>( 04 ) — Experience</p>
+        <p class="label" data-reveal>( 05 ) — Experience</p>
         <h2 class="big-head" data-reveal>Where I’ve<br /><span class="outline">built.</span></h2>
       </div>
       <ol class="timeline" data-timeline>
@@ -189,7 +270,7 @@ const words = profile.name.split(' ');
 
     <!-- WORK -->
     <section id="work" class="section container">
-      <p class="label" data-reveal>( 05 ) — Selected work</p>
+      <p class="label" data-reveal>( 06 ) — Selected work</p>
       <ul class="work">
         {projects.map((p, i) => (
           <li data-reveal>
@@ -210,7 +291,7 @@ const words = profile.name.split(' ');
 
     <!-- CREDENTIALS -->
     <section id="credentials" class="section container">
-      <p class="label" data-reveal>( 06 ) — Credentials</p>
+      <p class="label" data-reveal>( 07 ) — Credentials</p>
       <div class="cert-grid">
         {certifications.map((c, i) => (
           <div class="cert" data-tilt data-reveal style={`--d:${i * 70}ms`}>
@@ -228,7 +309,7 @@ const words = profile.name.split(' ');
 
     <!-- CONTACT -->
     <section id="contact" class="section container contact">
-      <p class="label" data-reveal>( 07 ) — Contact</p>
+      <p class="label" data-reveal>( 08 ) — Contact</p>
       <h2 class="contact-head" data-reveal>
         Let’s build something<br /><span class="outline">secure.</span>
       </h2>

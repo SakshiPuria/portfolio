@@ -3,8 +3,6 @@
 export const profile = {
   name: 'Sakshi Puria',
   title: 'Cloud & DevSecOps Engineer',
-  // Words that cycle in the hero headline.
-  roles: ['Cloud Engineer', 'DevSecOps Engineer', 'Platform Builder', 'Zero-Trust Advocate'],
   tagline: 'I design, harden and automate Azure & AWS platforms, with security built into every layer: landing zones, networks, identity and the pipelines that ship them.',
   location: 'Jaipur, India',
   email: 'beansproutping@gmail.com',
@@ -80,14 +78,36 @@ export const projects: Project[] = [
   },
 ];
 
-export const skills: { group: string; items: string[] }[] = [
-  { group: 'Cloud & Landing Zones', items: ['Azure', 'AWS', 'GCP (working knowledge)', 'Azure Landing Zones (CAF)', 'Management Groups', 'Azure Policy', 'Azure Migrate', 'Azure Site Recovery', 'Azure Backup', 'Key Vault'] },
-  { group: 'Infrastructure as Code & CI/CD', items: ['Terraform', 'OpenTofu', 'Bicep', 'ARM', 'Ansible', 'GitHub Actions', 'Azure DevOps', 'PowerShell', 'Azure CLI'] },
-  { group: 'Networking', items: ['TCP/IP & Subnetting', 'Hub-and-Spoke', 'Private Endpoints', 'Private DNS', 'VPN Gateway', 'Azure Firewall', 'FortiGate', 'Application Gateway', 'Front Door'] },
-  { group: 'Security & Identity', items: ['Microsoft Entra ID', 'RBAC', 'Defender for Cloud', 'CIS Baselines', 'Zero Trust', 'Trivy'] },
-  { group: 'Containers & Platforms', items: ['Docker', 'Kubernetes (AKS)', 'App Services', 'Azure Functions', 'Azure AI Foundry', 'Databricks', 'Microsoft Fabric'] },
-  { group: 'Programming & Scripting', items: ['Java', 'Python', 'Bash', 'PowerShell', 'Git'] },
-  { group: 'Operations', items: ['Linux (RHEL 9)', 'Windows Server', 'Azure Monitor', 'Log Analytics', 'Application Insights'] },
+// Skills index: proficiency on a 1–5 scale (shown as charts on the site).
+// 1 Aware · 2 Learning · 3 Working · 4 Strong · 5 Expert. These are starting
+// estimates from the resume: change any number and the charts update.
+export type Level = 1 | 2 | 3 | 4 | 5;
+export const levelNames = ['', 'Aware', 'Learning', 'Working', 'Strong', 'Expert'] as const;
+export const skills: { group: string; short: string; items: { name: string; level: Level }[] }[] = [
+  { group: 'Cloud Platforms', short: 'Cloud', items: [
+    { name: 'Microsoft Azure', level: 5 }, { name: 'Azure Landing Zones (CAF)', level: 5 }, { name: 'AWS', level: 3 }, { name: 'GCP', level: 2 },
+  ] },
+  { group: 'Network Security', short: 'Network', items: [
+    { name: 'Hub-and-Spoke & VNets', level: 5 }, { name: 'Private Endpoints & DNS', level: 5 }, { name: 'FortiGate', level: 4 }, { name: 'Azure Firewall · App Gateway · Front Door', level: 4 },
+  ] },
+  { group: 'Identity & Hardening', short: 'Identity', items: [
+    { name: 'CIS Baselines & Hardening', level: 5 }, { name: 'Entra ID & RBAC', level: 4 }, { name: 'Key Vault & Secrets', level: 4 }, { name: 'Defender for Cloud', level: 3 },
+  ] },
+  { group: 'Infrastructure as Code', short: 'IaC', items: [
+    { name: 'Terraform', level: 4 }, { name: 'OpenTofu', level: 4 }, { name: 'Bicep & ARM', level: 4 }, { name: 'Ansible', level: 3 },
+  ] },
+  { group: 'CI/CD & DevSecOps', short: 'DevSecOps', items: [
+    { name: 'GitHub Actions', level: 4 }, { name: 'Trivy Scanning', level: 4 }, { name: 'Azure DevOps', level: 3 }, { name: 'Policy-as-Code', level: 3 },
+  ] },
+  { group: 'Containers', short: 'Containers', items: [
+    { name: 'Docker', level: 3 }, { name: 'Kubernetes (AKS)', level: 3 }, { name: 'App Services & Functions', level: 3 },
+  ] },
+  { group: 'Linux & Scripting', short: 'Linux', items: [
+    { name: 'RHEL 9 Administration', level: 5 }, { name: 'Bash', level: 4 }, { name: 'PowerShell', level: 3 }, { name: 'Java', level: 3 }, { name: 'Python', level: 2 },
+  ] },
+  { group: 'Operations & DR', short: 'Ops & DR', items: [
+    { name: 'Azure Monitor & Log Analytics', level: 4 }, { name: 'Site Recovery & DR Drills', level: 4 }, { name: 'Azure Migrate', level: 4 },
+  ] },
 ];
 
 export const certifications = [
