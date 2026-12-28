@@ -13,3 +13,16 @@
 - `.gitignore` keeps `node_modules/`, `dist/` and `.env` files out of Git: generated files are rebuilt, and secrets never get committed.
 
 **Resume bullet (so far):** Built a responsive, accessible portfolio site with Astro (static output, light/dark mode) and pinned, reproducible dependencies.
+
+## 2026-12-28 · Session 2: CI + hosting on Vercel
+
+**Built:** GitHub Actions CI (build check on every push/PR) and hosting on Vercel via its Git integration. Added `vercel.json` (pinned install/build commands, security headers, long-term caching for hashed assets) and `.gitattributes` (LF line endings everywhere).
+
+**Learned**
+- CI = "does it build on a clean machine?" CD = "ship it." Here GitHub Actions does CI and Vercel does CD on every push to `main`, plus preview URLs for every PR.
+- Actions are pinned to commit SHAs, because a tag can be moved to different code and a SHA can't.
+- CRLF vs LF: Windows line endings break shell scripts inside Linux containers (`/bin/sh^M: bad interpreter`). `.gitattributes` fixes it per repo.
+- Read the *first* error: `EPERM ... unlink` on a `.node` file meant a running `astro dev` server had it locked. Windows can't delete a file that's in use.
+- Files named `*.[hash].js` (Astro's `/_astro/`) can be cached "forever" (`immutable`), because any change produces a new file name.
+
+**Resume bullet:** Built a CI/CD pipeline for a static site: GitHub Actions build checks with SHA-pinned actions and least-privilege tokens, automatic Vercel deploys with PR preview environments, and hardened HTTP security/caching headers.

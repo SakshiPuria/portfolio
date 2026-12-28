@@ -103,7 +103,7 @@ const year = new Date().getFullYear();
         <h2>Education &amp; more</h2>
         <ul class="plain-list">
           <li>{extras.education.degree} <span class="muted">· {extras.education.period} · {extras.education.detail}</span></li>
-          <li>{extras.award}</li>
+          {extras.achievements.map((a) => <li>{a}</li>)}
           <li>{extras.languages.join(' · ')}</li>
         </ul>
       </div>

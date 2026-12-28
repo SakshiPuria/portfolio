@@ -16,3 +16,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 npm-debug.log*
+
+# personal resumes (contain phone/address): never commit
+Sakshi_Puria*
+Sakshi Puria*
+desktop.ini
+meetingcallwithNilesh.txt
