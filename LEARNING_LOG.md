@@ -42,3 +42,7 @@
 - Incident: a PowerShell wildcard bug wrote an empty `profile.ts`. It was recovered instantly with `git restore` because the last change had been committed. Lesson: commit often, and make scripts refuse to write suspicious output (a line-count guard).
 
 **Resume bullet:** Built a layered, parallax photo hero and a data-driven skills index (radar + proficiency charts generated at build time), keeping total page weight around 220 KB.
+### Swapped the photos for a generated 3D "cloud core"
+- Decided against personal photos. The hero centerpiece is now a 3D globe drawn in code on a canvas: ~1,500 points (Fibonacci sphere), a wireframe, network hubs with packet-carrying links, orbit rings with satellites, and a security "scan" line. The mouse rotates it and pushes points away from the cursor.
+- No 3D library: rotation and perspective projection are about 10 lines of math. Page weight dropped from ~220 KB to ~57 KB.
+- Debugging lesson: a blank headless screenshot didn't mean "not drawing". I injected a probe that counted bright pixels on the canvas and exported the canvas as an image. Measure, don't guess.

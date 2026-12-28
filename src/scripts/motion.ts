@@ -409,6 +409,204 @@ function extras() {
   }
 }
 
+/* ---------- 14. Hero "cloud core": a 3D point sphere with orbits and a scan line ---------- */
+// ~1000 points on a sphere (Fibonacci spiral), rotated and projected with simple math.
+// The mouse turns it, points bulge away from the cursor, and a scan line sweeps through.
+function core() {
+  const cv = $<HTMLCanvasElement>('[data-core]');
+  const ctx = cv?.getContext('2d');
+  if (!cv || !ctx) return;
+
+  const N = innerWidth < 700 ? 800 : 1500;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  type P3 = { x: number; y: number; z: number };
+  const pts: P3[] = Array.from({ length: N }, (_, i) => {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+    return { x: Math.cos(th) * r, y, z: Math.sin(th) * r };
+  });
+  // Network hubs spread over the globe, each linked to its 2 nearest neighbours.
+  const HUBS = 22;
+  const hubs = Array.from({ length: HUBS }, (_, i) => pts[(Math.floor(((i + 0.5) / HUBS) * N) + ((i * 37) % 13)) % N]);
+  const links: [number, number][] = [];
+  hubs.forEach((h, i) => {
+    hubs.map((o, j) => ({ j, d: Math.hypot(h.x - o.x, h.y - o.y, h.z - o.z) }))
+      .filter((e) => e.j !== i).sort((a, b) => a.d - b.d).slice(0, 2)
+      .forEach(({ j }) => { if (!links.some(([a, b]) => a === j && b === i)) links.push([i, j]); });
+  });
+  // Globe wireframe: 8 meridians + 5 latitude lines, drawn as dotted lines.
+  const grid: P3[] = [];
+  for (let m = 0; m < 8; m++) {
+    const lon = (m / 8) * Math.PI;
+    for (let s = 0; s < 80; s++) { const lat = (s / 80) * Math.PI * 2; grid.push({ x: Math.cos(lat) * Math.cos(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.sin(lon) }); }
+  }
+  for (const yy of [-0.7, -0.35, 0, 0.35, 0.7]) {
+    const r = Math.sqrt(1 - yy * yy);
+    for (let s = 0; s < 90; s++) { const a = (s / 90) * Math.PI * 2; grid.push({ x: Math.cos(a) * r, y: yy, z: Math.sin(a) * r }); }
+  }
+  // Gentle "breathing" of the surface.
+  const morph = (p: P3, time: number) => 1 + 0.05 * Math.sin(p.y * 6 + time * 1.6) + 0.03 * Math.sin(p.x * 9 - time);
+  // Orbit rings: tilt (around X), turn (around Y), radius (sphere = 1), speed, satellites.
+  const rings = [
+    { tilt: 1.15, turn: 0.4, r: 1.32, speed: 0.55, sats: 2 },
+    { tilt: -0.45, turn: 1.3, r: 1.52, speed: -0.35, sats: 1 },
+    { tilt: 0.25, turn: -0.9, r: 1.16, speed: 0.8, sats: 3 },
+  ];
+  const RING_STEPS = 140;
+
+  let size = 0;
+  const resize = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    size = cv.offsetWidth; // layout size: ignores the CSS scale used by the entry animation
+    cv.width = size * dpr; cv.height = size * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  addEventListener('resize', resize);
+
+  // Rotate a point around Y (a) then X (b).
+  const rot = (x: number, y: number, z: number, a: number, b: number): [number, number, number] => {
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+    return [x1, y * cb - z1 * sb, y * sb + z1 * cb];
+  };
+
+  let spin = 0, ay = 0, ax = 0.35;
+  type Dot = { z: number; x: number; y: number; s: number; c: string };
+  const dots: Dot[] = [];
+
+  const draw = (t: number) => {
+    const rect = cv.getBoundingClientRect();
+    if (!size || rect.bottom < 0 || rect.top > innerHeight) return; // off screen: skip work
+    const time = reduce ? 0 : t / 1000;
+    const c = size / 2, R = size * 0.29, unit = size / 700;
+    const over = interactive && mouse.inside;
+    const k2 = size / (rect.width || size); // screen px -> canvas px (canvas may be scaled/moved)
+    const mx = (mouse.x - rect.left) * k2, my = (mouse.y - rect.top) * k2;
+
+    if (!reduce) {
+      spin += 0.0032;
+      const tay = over ? (mx / size - 0.5) * 1.1 : 0;
+      const tax = over ? 0.35 + (my / size - 0.5) * 0.8 : 0.35;
+      ay += (tay - ay) * 0.05;
+      ax += (tax - ax) * 0.05;
+    }
+    const A = spin + ay, B = ax;
+    const scanY = Math.sin(time * 0.7) * 0.95;
+    dots.length = 0;
+
+    const project = (x: number, y: number, z: number, k: number) => {
+      const p = 3 / (3 - z);
+      return [c + x * R * k * p, c + y * R * k * p] as const;
+    };
+
+    for (const g of grid) {
+      const [x, y, z] = rot(g.x, g.y, g.z, A, B);
+      const [px, py] = project(x, y, z, 1.01);
+      dots.push({ z, x: px, y: py, s: 1.1 * unit, c: `rgba(122,240,196,${0.05 + ((z + 1) / 2) * 0.2})` });
+    }
+
+    // Hubs: projected once per frame; drawn as pulsing beacons and joined by links.
+    const hp = hubs.map((h) => {
+      const [x, y, z] = rot(h.x, h.y, h.z, A, B);
+      const [px, py] = project(x, y, z, morph(h, time));
+      return { x: px, y: py, z };
+    });
+    hp.forEach((h, i) => dots.push({ z: h.z + 0.01, x: h.x, y: h.y, s: -2, c: String(i) }));
+
+    for (const pt of pts) {
+      const [x, y, z] = rot(pt.x, pt.y, pt.z, A, B);
+      let [px, py] = project(x, y, z, morph(pt, time));
+      let hot = 0;
+      if (over) {
+        const dx = px - mx, dy = py - my, d = Math.hypot(dx, dy);
+        if (d < 120 && d > 0) { hot = (120 - d) / 120; px += (dx / d) * hot * 26; py += (dy / d) * hot * 26; }
+      }
+      const depth = (z + 1) / 2;
+      const scan = Math.max(0, 1 - Math.abs(y - scanY) / 0.06);
+      const a = 0.2 + depth * 0.8;
+      let col: string;
+      if (hot > 0.05 || scan > 0) col = `rgba(235,255,247,${Math.min(1, a + hot + scan * 0.6)})`;
+      else if (depth > 0.5) col = `rgba(122,240,196,${a})`;
+      else col = `rgba(110,155,255,${a * 0.8})`;
+      dots.push({ z, x: px, y: py, s: (1.2 + depth * 2.1 + hot * 1.6 + scan) * unit, c: col });
+    }
+
+    for (const ring of rings) {
+      for (let i = 0; i < RING_STEPS; i++) {
+        const u = (i / RING_STEPS) * Math.PI * 2;
+        const [x0, y0, z0] = rot(Math.cos(u) * ring.r, 0, Math.sin(u) * ring.r, ring.turn, ring.tilt);
+        const [x, y, z] = rot(x0, y0, z0, A * 0.6, B);
+        const [px, py] = project(x, y, z, 1);
+        dots.push({ z, x: px, y: py, s: 1.5 * unit, c: `rgba(170,190,255,${0.12 + ((z + 1) / 2) * 0.4})` });
+      }
+      for (let k = 0; k < ring.sats; k++) {
+        const u = time * ring.speed + (k * Math.PI * 2) / ring.sats;
+        const [x0, y0, z0] = rot(Math.cos(u) * ring.r, 0, Math.sin(u) * ring.r, ring.turn, ring.tilt);
+        const [x, y, z] = rot(x0, y0, z0, A * 0.6, B);
+        const [px, py] = project(x, y, z, 1);
+        dots.push({ z, x: px, y: py, s: -1, c: '' }); // s = -1 marks a satellite
+      }
+    }
+
+    dots.sort((p, q) => p.z - q.z); // far first, near last
+    ctx.clearRect(0, 0, size, size);
+    const glow = ctx.createRadialGradient(c, c, 0, c, c, R * 1.15);
+    glow.addColorStop(0, 'rgba(122,240,196,0.16)');
+    glow.addColorStop(0.6, 'rgba(110,155,255,0.05)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+
+    // Links between hubs: arcs bulging outward, with a data packet travelling along each.
+    links.forEach(([i, j], n) => {
+      const a = hp[i], b = hp[j];
+      const depth = (a.z + b.z + 2) / 4;
+      if (depth < 0.3) return; // hide links on the far side
+      const mx2 = (a.x + b.x) / 2, my2 = (a.y + b.y) / 2;
+      const cx = c + (mx2 - c) * 1.25, cy = c + (my2 - c) * 1.25;
+      ctx.strokeStyle = `rgba(122,240,196,${(depth - 0.3) * 0.8})`;
+      ctx.lineWidth = 1 * unit;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(cx, cy, b.x, b.y); ctx.stroke();
+      const f = (time * 0.35 + n * 0.137) % 1, u = 1 - f;
+      const qx = u * u * a.x + 2 * u * f * cx + f * f * b.x, qy = u * u * a.y + 2 * u * f * cy + f * f * b.y;
+      ctx.fillStyle = `rgba(235,255,247,${depth})`;
+      ctx.beginPath(); ctx.arc(qx, qy, 1.8 * unit, 0, Math.PI * 2); ctx.fill();
+    });
+
+    for (const d of dots) {
+      if (d.s === -2) {
+        const i = Number(d.c), near = (d.z + 1) / 2;
+        if (near < 0.35) continue;
+        const pulse = 1 + 0.35 * Math.sin(time * 3 + i);
+        const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, 10 * unit * pulse);
+        g.addColorStop(0, `rgba(122,240,196,${near * 0.8})`);
+        g.addColorStop(1, 'rgba(122,240,196,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 10 * unit * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(235,255,247,${near})`;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 2.4 * unit, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
+      if (d.s < 0) {
+        const near = (d.z + 1) / 2;
+        const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, 14 * unit);
+        g.addColorStop(0, `rgba(122,240,196,${0.5 + near * 0.5})`);
+        g.addColorStop(1, 'rgba(122,240,196,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 14 * unit, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#eafff6';
+        ctx.beginPath(); ctx.arc(d.x, d.y, (2 + near * 1.5) * unit, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
+      ctx.fillStyle = d.c;
+      ctx.fillRect(d.x - d.s / 2, d.y - d.s / 2, d.s, d.s);
+    }
+  };
+
+  if (reduce) requestAnimationFrame(() => draw(0));
+  else tasks.push(draw);
+}
+
 /* ---------- 13. Skills: hovering a card highlights its radar point, and back ---------- */
 function skillsLink() {
   const pts = $$<SVGGElement>('.radar-pt');
@@ -435,4 +633,5 @@ marquee();
 terminal();
 extras();
 skillsLink();
+core();
 requestAnimationFrame(loop);

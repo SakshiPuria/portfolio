@@ -136,23 +136,20 @@ main, .footer { position: relative; z-index: 2; }
   transform: translate3d(var(--px, 0), var(--py, 0), 0); transition: transform .9s var(--ease);
 }
 
-/* Middle layer: the photo cutout with a glowing halo. */
-.hero-photo {
-  position: absolute; left: 50%; bottom: 0; z-index: 1;
-  height: min(86svh, 980px); aspect-ratio: 984 / 1180; translate: -50% 0;
+/* Middle layer: the interactive 3D "cloud core" canvas. It is semi-transparent,
+   so the PORTFOLIO letters show through it. */
+.hero-visual {
+  position: absolute; left: 50%; top: 52%; z-index: 1;
+  width: min(84svh, 900px, 96vw); aspect-ratio: 1; translate: -50% -50%;
   transform: translate3d(var(--px, 0), var(--py, 0), 0); transition: transform .9s var(--ease);
   pointer-events: none;
 }
-.hero-photo img {
-  position: relative; width: 100%; height: 100%; object-fit: contain; object-position: bottom;
-  -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 97%); mask-image: linear-gradient(180deg, #000 68%, transparent 97%);
-  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .55));
-}
-.js .hero-photo img { clip-path: inset(100% 0 0 0); scale: 1.08; }
-.loaded .hero-photo img { clip-path: inset(0 0 0 0); scale: 1; transition: clip-path 1.5s var(--ease-io) calc(var(--intro) + .2s), scale 2s var(--ease) calc(var(--intro) + .2s); }
+.hero-visual canvas { position: relative; display: block; width: 100%; height: 100%; }
+.js .hero-visual canvas { opacity: 0; scale: .55; }
+.loaded .hero-visual canvas { opacity: 1; scale: 1; transition: opacity 1.2s var(--ease) calc(var(--intro) + .15s), scale 2s var(--ease) calc(var(--intro) + .15s); }
 .hero-halo {
-  position: absolute; left: 50%; top: 6%; width: 78%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 240, 196, .2), rgba(110, 155, 255, .08) 45%, transparent 68%);
+  position: absolute; left: 50%; top: 50%; width: 74%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 240, 196, .14), rgba(110, 155, 255, .06) 45%, transparent 68%);
 }
 .hero-halo::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(122, 240, 196, .28); animation: spin 50s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -188,7 +185,7 @@ main, .footer { position: relative; z-index: 2; }
 @media (max-width: 900px) {
   .hero { padding-bottom: 36px; }
   .hero-word { top: 190px; font-size: 17vw; }
-  .hero-photo { height: 72svh; }
+  .hero-visual { top: 47%; width: 112vw; }
   .hero-front { grid-template-columns: 1fr; gap: 22px; }
   .hero-tag { display: none; }
 }
@@ -399,27 +396,6 @@ main, .footer { position: relative; z-index: 2; }
   .statement .w { opacity: 1; }
   .grain { display: none; }
 }
-/* ============ About photo ============ */
-.about-grid { display: grid; grid-template-columns: minmax(240px, 380px) 1fr; gap: clamp(40px, 6vw, 100px); align-items: center; }
-.about-grid .about-cols { margin-left: 0; max-width: none; }
-.about-photo {
-  position: relative; margin: 0; aspect-ratio: 3 / 4.2; overflow: hidden; border-radius: 24px; border: 1px solid var(--line);
-  background:
-    radial-gradient(120% 70% at 50% 105%, rgba(122, 240, 196, .2), transparent 60%),
-    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 28px 28px,
-    #0b0b0e;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: opacity 1s var(--ease), translate 1.2s var(--ease), transform .6s var(--ease), border-color .4s;
-}
-.about-photo.tilting { transition: opacity 1s var(--ease), translate 1.2s var(--ease), transform .12s linear, border-color .4s; }
-.about-photo:hover { border-color: rgba(122, 240, 196, .35); }
-.about-photo:hover .exp-glow { opacity: 1; }
-.about-photo img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: 93%; width: auto; filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)); transition: scale .9s var(--ease); transform-origin: bottom; }
-.about-photo:hover img { scale: 1.04; }
-.about-tag { position: absolute; top: 16px; left: 16px; z-index: 2; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(7, 7, 8, .6); }
-.about-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: middle; border-radius: 50%; background: var(--accent); animation: ping 2s infinite; }
-@media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } .about-photo { width: min(100%, 340px); margin-inline: auto; } }
 
 /* ============ Skills index ============ */
 .skills-layout { display: grid; grid-template-columns: minmax(320px, 480px) 1fr; gap: clamp(40px, 5vw, 80px); align-items: start; }
@@ -469,5 +445,5 @@ html:not(.js) .pips i.f, .no-motion .pips i.f, .skill-card.in .pips i.f { backgr
   .js .radar-shape { transform: none !important; }
   .js .radar-pt circle { opacity: 1 !important; }
   .pips i.f { background: var(--accent) !important; }
-  .js .hero-photo img { clip-path: none !important; scale: 1 !important; }
+  .js .hero-visual canvas { opacity: 1 !important; scale: 1 !important; }
 }

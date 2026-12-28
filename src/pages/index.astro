@@ -4,8 +4,6 @@ import {
   profile, experience, projects, certifications, extras,
   stats, expertise, pipeline, marquee, skills, levelNames,
 } from '../data/profile';
-import portrait from '../assets/portrait.webp';
-import fullbody from '../assets/fullbody.webp';
 
 const year = new Date().getFullYear();
 
@@ -92,9 +90,10 @@ const words = profile.name.split(' ');
         ))}
       </p>
 
-      <div class="hero-photo" data-depth="10">
-        <div class="hero-halo" aria-hidden="true"></div>
-        <img src={portrait.src} width={portrait.width} height={portrait.height} alt={`Portrait of ${profile.name}`} fetchpriority="high" decoding="async" />
+      <!-- Middle layer: an interactive 3D "cloud core" drawn on a canvas (see core() in motion.ts). -->
+      <div class="hero-visual" data-depth="10" aria-hidden="true">
+        <div class="hero-halo"></div>
+        <canvas data-core></canvas>
       </div>
 
       <div class="hero-front">
@@ -136,19 +135,10 @@ const words = profile.name.split(' ');
     <!-- ABOUT: words light up as you scroll. -->
     <section id="about" class="section container">
       <p class="label" data-reveal>( 01 ) — About</p>
-      <div class="about-grid">
-        <figure class="about-photo" data-reveal data-tilt>
-          <div class="exp-glow" aria-hidden="true"></div>
-          <span class="about-tag" aria-hidden="true">sakshi.puria — on duty</span>
-          <img src={fullbody.src} width={fullbody.width} height={fullbody.height} alt={`${profile.name} in a navy pinstripe suit`} loading="lazy" decoding="async" />
-        </figure>
-        <div>
-          <p class="statement" data-light>{profile.about[0]}</p>
-          <div class="about-cols">
-            <p data-reveal>{profile.about[1]}</p>
-            <p data-reveal>{profile.about[2]}</p>
-          </div>
-        </div>
+      <p class="statement" data-light>{profile.about[0]}</p>
+      <div class="about-cols">
+        <p data-reveal>{profile.about[1]}</p>
+        <p data-reveal>{profile.about[2]}</p>
       </div>
 
       <div class="stats">
