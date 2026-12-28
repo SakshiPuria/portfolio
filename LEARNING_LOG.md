@@ -26,3 +26,11 @@
 - Files named `*.[hash].js` (Astro's `/_astro/`) can be cached "forever" (`immutable`), because any change produces a new file name.
 
 **Resume bullet:** Built a CI/CD pipeline for a static site: GitHub Actions build checks with SHA-pinned actions and least-privilege tokens, automatic Vercel deploys with PR preview environments, and hardened HTTP security/caching headers.
+### Redesign: interactive "Cloud & DevSecOps" portfolio
+- Studied a reference site's shipped bundles (GSAP 3.15 + ScrollTrigger, two signature easing curves) and rebuilt the *feel* in ~10 KB of plain TypeScript: no animation library means fewer dependencies to patch and scan.
+- One `requestAnimationFrame` loop drives everything mouse-reactive (cursor, network canvas, parallax, marquee), and the canvas pauses when the tab is hidden.
+- Accessibility & resilience: `prefers-reduced-motion` turns the motion off, touch devices skip the mouse-only effects, and a 4-second safety net shows the content if the script fails to load.
+- Testing without a browser: headless Edge screenshots of a built copy. Lesson: Chromium windows can't go narrower than ~500px, so phone testing needs an iframe of the real width.
+- Read the *first* real cause: mobile overflow came from long terminal lines setting a grid column's minimum width (fix: `min-width: 0` + `overflow-wrap: anywhere`).
+
+**Resume bullet:** Designed and built a high-performance interactive portfolio (~50 KB total, dependency-free motion system, reduced-motion support) delivered through a CI/CD pipeline.

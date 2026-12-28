@@ -2,8 +2,10 @@
 
 export const profile = {
   name: 'Sakshi Puria',
-  title: 'Cloud & DevOps Engineer',
-  tagline: 'I build secure, automated Azure and AWS infrastructure: landing zones, networking, and Infrastructure-as-Code.',
+  title: 'Cloud & DevSecOps Engineer',
+  // Words that cycle in the hero headline.
+  roles: ['Cloud Engineer', 'DevSecOps Engineer', 'Platform Builder', 'Zero-Trust Advocate'],
+  tagline: 'I design, harden and automate Azure & AWS platforms, with security built into every layer: landing zones, networks, identity and the pipelines that ship them.',
   location: 'Jaipur, India',
   email: 'beansproutping@gmail.com',
   linkedin: 'https://www.linkedin.com/in/sakshi-p-858562289',
@@ -11,7 +13,7 @@ export const profile = {
   about: [
     'I am a Cloud Engineer at Xebia, working with global customers on Azure Landing Zones, AWS-to-Azure migrations, and security hardening of enterprise cloud environments.',
     'My day-to-day is Terraform, OpenTofu, and GitHub Actions; hub-and-spoke networking with Private Endpoints and FortiGate; and identity, policy, and CIS-aligned security baselines. I enjoy turning manual infrastructure work into repeatable, reviewed code.',
-    'Right now I am deepening my container and platform skills: Docker, Kubernetes on AKS, and GitOps. This site is built and deployed with that same pipeline.',
+    'Right now I am deepening my container and platform skills: Docker, Kubernetes on AKS, and GitOps. This site ships through a CI/CD pipeline I built and keep hardening.',
   ],
 };
 
@@ -100,3 +102,65 @@ export const extras = {
   achievements: ['GEM Award Winner, Xebia', '5-star in Java and Data Structures & Algorithms on HackerRank', '100% merit scholarship, RCAT Red Hat programme'],
   languages: ['English (advanced)', 'Hindi (native)', 'Spanish (basic)'],
 };
+
+// ---- Design sections ----
+
+export const stats = [
+  { value: 100, suffix: '%', label: 'CIS controls compliant across assessed Azure environments' },
+  { value: 4, suffix: '', label: 'Industry certifications: RHCE, RHCSA, AZ-900, NSE 3' },
+  { value: 4, suffix: '', label: 'Interns mentored into full-time engineering roles' },
+  { value: 2, suffix: '', label: 'Clouds secured at enterprise scale: Azure & AWS' },
+];
+
+export type Expertise = { title: string; blurb: string; tools: string[]; icon: 'cloud' | 'shield' | 'code' | 'network' | 'key' | 'pulse' };
+
+export const expertise: Expertise[] = [
+  {
+    title: 'Cloud Landing Zones',
+    blurb: 'Enterprise Azure & AWS foundations: management groups, policy guardrails and subscription design, aligned to CAF and Zero Trust.',
+    tools: ['Azure', 'AWS', 'CAF', 'Azure Policy', 'Management Groups'],
+    icon: 'cloud',
+  },
+  {
+    title: 'DevSecOps & CI/CD',
+    blurb: 'Security shifted left: Trivy scanning in pipelines, SHA-pinned actions, least-privilege tokens and policy-as-code gates.',
+    tools: ['GitHub Actions', 'Azure DevOps', 'Trivy', 'Policy-as-Code'],
+    icon: 'shield',
+  },
+  {
+    title: 'Infrastructure as Code',
+    blurb: 'Repeatable, reviewed infrastructure, from Terraform and OpenTofu modules to Bicep deployments and Ansible configuration.',
+    tools: ['Terraform', 'OpenTofu', 'Bicep', 'ARM', 'Ansible'],
+    icon: 'code',
+  },
+  {
+    title: 'Network Security',
+    blurb: 'Hub-and-spoke segmentation, private endpoints and DNS, firewalls that inspect traffic, and hybrid VPN connectivity.',
+    tools: ['Hub-and-Spoke', 'Private Endpoints', 'FortiGate', 'Azure Firewall', 'Front Door'],
+    icon: 'network',
+  },
+  {
+    title: 'Identity & Zero Trust',
+    blurb: 'Entra ID, RBAC and least privilege, plus CIS-aligned hardening that reached 100% compliance on assessed controls.',
+    tools: ['Entra ID', 'RBAC', 'Defender for Cloud', 'CIS Benchmarks', 'Key Vault'],
+    icon: 'key',
+  },
+  {
+    title: 'Resilience & Operations',
+    blurb: 'Cross-region DR drills, Site Recovery and Backup, observability with Azure Monitor, and runbooks teams can trust.',
+    tools: ['Site Recovery', 'Azure Monitor', 'Log Analytics', 'RHEL 9', 'Runbooks'],
+    icon: 'pulse',
+  },
+];
+
+// The stages a change travels through, shown as an animated pipeline.
+export const pipeline = [
+  { stage: 'Commit', detail: 'Signed, reviewed change in Git' },
+  { stage: 'Build', detail: 'Reproducible build on a clean runner' },
+  { stage: 'Scan', detail: 'Trivy: image, dependency & IaC scans' },
+  { stage: 'Policy', detail: 'Guardrails & CIS baselines enforced' },
+  { stage: 'Deploy', detail: 'Same artifact, promoted per environment' },
+  { stage: 'Observe', detail: 'Monitor, alert, recover, improve' },
+];
+
+export const marquee = ['Azure', 'AWS', 'Terraform', 'OpenTofu', 'Bicep', 'Ansible', 'GitHub Actions', 'Trivy', 'Kubernetes', 'Docker', 'Entra ID', 'FortiGate', 'Zero Trust', 'RHEL 9', 'Azure Monitor', 'Defender for Cloud'];
